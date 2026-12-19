@@ -1,6 +1,6 @@
 {
   "name": "@actsecurity/iam-utils",
-  "version": "0.1.106",
+  "version": "0.1.107",
   "description": "Various utilities for working with AWS IAM information",
   "exports": {
     ".": {
