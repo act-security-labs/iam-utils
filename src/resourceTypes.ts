@@ -143,9 +143,16 @@ function computeResourceTypeMatch(resourceString: string, resourcePattern: strin
     return false
   }
 
-  return resourceComponentMatchesResourceTypeComponent(
-    resourceParts.resource,
-    patternParts.resource
+  // `ssm:GetParametersByPath` on the root path `/` is authorized on `parameter/`: without its
+  // leading slash, the root path is an empty name.
+  const isSsmParameterRootPath =
+    patternParts.service === 'ssm' &&
+    patternParts.resource === 'parameter/${ParameterNameWithoutLeadingSlash}' &&
+    resourceParts.resource === 'parameter/'
+
+  return (
+    isSsmParameterRootPath ||
+    resourceComponentMatchesResourceTypeComponent(resourceParts.resource, patternParts.resource)
   )
 }
 

@@ -692,6 +692,26 @@ describe('regionless Bedrock foundation model resource types', () => {
   })
 })
 
+describe('SSM parameter root path', () => {
+  const pattern =
+    'arn:${Partition}:ssm:${Region}:${Account}:parameter/${ParameterNameWithoutLeadingSlash}'
+
+  it.each([
+    ['arn:aws:ssm:us-east-1:123456789012:parameter/', true],
+    ['arn:aws:ssm:us-east-1:123456789012:parameter/db/', true],
+    ['arn:aws:ssm:us-east-1:123456789012:parameter', false],
+    ['arn:aws:ssm::123456789012:parameter/', false],
+    ['arn:aws:ssm:us-east-1:123456789012:document/', false]
+  ])('matches %s against the parameter resource type: %s', (resource, expected) => {
+    //Given the root path ARN, a nested path ARN, and ARNs that name no path
+    //When matching the parameter resource type
+    const matches = resourceStringMatchesResourceTypePattern(resource, pattern)
+
+    //Then only paths match
+    expect(matches).toBe(expected)
+  })
+})
+
 describe('mostSpecificMatchingResourceTypePatterns', () => {
   for (const testCase of mostSpecificMatchingResourceTypePatternsTests) {
     it(testCase.name, () => {
